@@ -40,7 +40,7 @@ def load_data():
 
 
 def build_preprocessor(X: pd.DataFrame):
-    """Create preprocessing for numeric & categorical columns."""
+    """Created preprocessing for numeric & categorical columns."""
     numeric_features = X.select_dtypes(include=[np.number]).columns.tolist()
     categorical_features = X.select_dtypes(exclude=[np.number]).columns.tolist()
 
@@ -87,24 +87,24 @@ def build_model(preprocessor):
 
 
 def train_and_evaluate():
-    print("📂 Loading data...")
+    print("Loading data...")
     X, y, X_test, test_ids = load_data()
 
-    print("🧱 Building preprocessor...")
+    print("Building preprocessor...")
     preprocessor, num_cols, cat_cols = build_preprocessor(X)
 
-    print("🧠 Building model...")
+    print("Building model...")
     pipeline = build_model(preprocessor)
 
-    print("✂️ Splitting train/validation...")
+    print("Splitting train/validation...")
     X_train, X_valid, y_train, y_valid = train_test_split(
         X, y, test_size=0.2, random_state=42
     )
 
-    print("🏃 Training model...")
+    print("Training model...")
     pipeline.fit(X_train, y_train)
 
-    print("🔍 Evaluating model (log-RMSE)...")
+    print("Evaluating model (log-RMSE)...")
     preds_valid = pipeline.predict(X_valid)
 
     # Kaggle metric: RMSE between log1p(predictions) and log1p(actual)
@@ -113,10 +113,10 @@ def train_and_evaluate():
         np.log1p(preds_valid)
     )
     log_rmse = np.sqrt(mse)
-    print(f"✅ Validation log-RMSE: {log_rmse:.4f}")
+    print(f"Validation log-RMSE: {log_rmse:.4f}")
 
 
-    print("🔁 Training on FULL training data...")
+    print("Training on FULL training data...")
     pipeline.fit(X, y)
 
     # Save model artifact
@@ -127,10 +127,10 @@ def train_and_evaluate():
         "log_rmse": float(log_rmse),
     }
     joblib.dump(artifact, MODEL_PATH)
-    print(f"💾 Model saved to: {MODEL_PATH.resolve()}")
+    print(f"Model saved to: {MODEL_PATH.resolve()}")
 
     # Create submission file for Kaggle-style evaluation
-    print("📄 Generating submission.csv...")
+    print("Generating submission.csv...")
     X_test_aligned = X_test.reindex(columns=artifact["feature_columns"])
     test_preds = pipeline.predict(X_test_aligned)
 
@@ -138,7 +138,7 @@ def train_and_evaluate():
         {"Id": test_ids, "SalePrice": test_preds}
     )
     submission.to_csv(SUBMISSION_PATH, index=False)
-    print(f"📄 Submission file saved to: {SUBMISSION_PATH.resolve()}")
+    print(f"Submission file saved to: {SUBMISSION_PATH.resolve()}")
 
 
 if __name__ == "__main__":
